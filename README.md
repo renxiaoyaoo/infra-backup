@@ -138,7 +138,7 @@ OpenWrt 备份包括：
 ./scripts/07-install-cron.sh
 ```
 
-日志在 `logs/`。本地备份在 `local-backups/pi/` 和 `local-backups/openwrt/`。
+日志在 `logs/`。本地备份在 `local-backups/pi/`、`local-backups/openwrt/` 和 `local-backups/cloud/`。
 
 ## 新增备份目录
 
@@ -151,7 +151,7 @@ OpenWrt 备份包括：
 ## 注意
 
 本地 tar.gz 不是加密格式，只靠文件权限保护；不要把 `local-backups/` 直接同步到不可信位置。
-R2 每次只上传最新的 Pi/OpenWrt 本地备份包，restic 再按 `KEEP_DAILY`、`KEEP_WEEKLY`、`KEEP_MONTHLY` 保留快照；桶空了会自动重新初始化。
+本地 Pi、OpenWrt、Cloud 备份默认各只保留最新 1 份；HA 自带备份目录也默认只保留最新 1 个文件。R2 每次只上传最新的本地备份包，restic 默认只保留最新 1 个 daily 快照；桶空了会自动重新初始化。
 发布到 GitHub 前确认只提交 example 配置，不提交 `config/backup.conf`、`scripts/openwrt/config.env`、`logs/`、`local-backups/`。
 
 自动化：
