@@ -26,7 +26,7 @@ chmod 600 config/backup.conf
 ./restore/99-restore-test.sh
 ```
 
-最近一次日常备份和清理日志在 `$BASE/logs`，本地 Pi 备份包在 `$BASE/local-backups/pi`。恢复测试通过时日志末尾会出现 `Restore test OK`。
+最近一次日常备份和清理日志在 `$BASE/logs`，本地 Pi、OpenWrt、Cloud 备份包在 `$BASE/local-backups/` 下对应目录。恢复测试通过时日志末尾会出现 `Restore test OK`。
 
 注意：部分 Docker volume 里的配置文件属于 root，例如 Mosquitto、AdGuard Home 和 wg-easy 生成的文件。Pi 用户没有 sudo 免密权限，所以 Pi 本地备份会先用 `docker cp` 从正在运行的容器复制这些配置到临时 staging，再按原路径放进备份包。这样 cron 可以无人值守执行，同时不会修改被备份文件。
 
@@ -85,7 +85,7 @@ chmod 600 config/backup.conf
 - `$HOME/apps/services/ha/config/scenes.yaml`
 - `$HOME/apps/services/ha/config/backups` 中最新一份 `.tar`
 
-Home Assistant 的 YAML、密钥、自动化、脚本、场景都属于恢复核心。HA 自带备份 `.tar` 有恢复价值，但只保留最新一份进基础设施备份，避免历史 HA 备份把整个 Pi 备份包撑大。
+Home Assistant 的 YAML、密钥、自动化、脚本、场景都属于恢复核心。HA 自带备份 `.tar` 有恢复价值，但只保留最新一份进基础设施备份；清理脚本也默认只保留 HA 备份目录最新 1 个文件，避免历史 HA 备份把整个 Pi 备份包撑大。
 
 ### Mosquitto
 

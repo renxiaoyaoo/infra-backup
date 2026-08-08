@@ -17,6 +17,20 @@ mkdir -p "$LOG_DIR"
   for host in ${CLOUD_HOSTS:-}; do
     find "${CLOUD_BACKUP_DIR:-$LOCAL_BACKUP_DIR/cloud}" -maxdepth 1 -type f -name "${host}-infra-backup-*.tar.gz" 2>/dev/null | sort -r | tail -n +$((KEEP_LOCAL_CLOUD + 1)) | xargs -r rm -f
   done
+  while IFS='|' read -r dir pattern keep; do
+    [ -z "${dir:-}" ] && continue
+    [ -z "${pattern:-}" ] && continue
+    keep="${keep:-1}"
+    [ -d "$dir" ] || continue
+    find "$dir" -maxdepth 1 -type f -name "$pattern" -printf '%T@ %p\n' 2>/dev/null \
+      | sort -nr \
+      | tail -n +$((keep + 1)) \
+      | cut -d ' ' -f2- \
+      | xargs -r rm -f
+  done <<CLEAN_LATEST
+${CLEAN_LATEST_FILE_DIRS:-}
+CLEAN_LATEST
+  find "$LOCAL_BACKUP_DIR" -type f -name "*.tar.gz.tmp" -mtime +1 -print -delete 2>/dev/null || true
   echo "clean local OK"
 } >> "$LOG" 2>&1
 
