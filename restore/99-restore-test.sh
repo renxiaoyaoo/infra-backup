@@ -27,7 +27,8 @@ chmod 700 "$TEST_DIR" "$LOG_DIR" 2>/dev/null || true
     echo "$LATEST"
     rm -rf "$TEST_DIR/pi"
     mkdir -p "$TEST_DIR/pi"
-    tar -tzf "$LATEST" | head -80
+    tar -tzf "$LATEST" > "$TEST_DIR/pi-file-list.txt"
+    sed -n '1,80p' "$TEST_DIR/pi-file-list.txt"
     tar -xzf "$LATEST" -C "$TEST_DIR/pi"
     echo "restore test dir: $TEST_DIR/pi"
   else

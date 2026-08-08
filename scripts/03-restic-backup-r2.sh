@@ -29,6 +29,14 @@ for host in ${CLOUD_HOSTS:-}; do
   latest_cloud="$(find "${CLOUD_BACKUP_DIR:-$LOCAL_BACKUP_DIR/cloud}" -maxdepth 1 -type f -name "${host}-infra-backup-*.tar.gz" 2>/dev/null | sort | tail -1 || true)"
   [ -n "$latest_cloud" ] && RESTIC_SOURCES+=("$latest_cloud")
 done
+while IFS='|' read -r dir pattern; do
+  [ -z "${dir:-}" ] && continue
+  [ -z "${pattern:-}" ] && continue
+  latest_file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR == 1 { $1=""; sub(/^ /, ""); print }')"
+  [ -n "$latest_file" ] && RESTIC_SOURCES+=("$latest_file")
+done <<RESTIC_LATEST
+${RESTIC_LATEST_FILE_DIRS:-}
+RESTIC_LATEST
 
 mkdir -p "$LOG_DIR"
 
@@ -43,6 +51,15 @@ mkdir -p "$LOG_DIR"
     latest_cloud="$(find "${CLOUD_BACKUP_DIR:-$LOCAL_BACKUP_DIR/cloud}" -maxdepth 1 -type f -name "${host}-infra-backup-*.tar.gz" 2>/dev/null | sort | tail -1 || true)"
     [ -n "$latest_cloud" ] && echo "$latest_cloud" || echo "$host: none"
   done
+  echo "--- latest extra restic files ---"
+  while IFS='|' read -r dir pattern; do
+    [ -z "${dir:-}" ] && continue
+    [ -z "${pattern:-}" ] && continue
+    latest_file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR == 1 { $1=""; sub(/^ /, ""); print }')"
+    [ -n "$latest_file" ] && echo "$latest_file" || echo "$dir/$pattern: none"
+  done <<RESTIC_LOG_LATEST
+${RESTIC_LATEST_FILE_DIRS:-}
+RESTIC_LOG_LATEST
 
   if ! "${RESTIC_CMD[@]}" snapshots >/dev/null 2>"$RESTIC_ERR"; then
     if grep -qi 'repository does not exist' "$RESTIC_ERR"; then
