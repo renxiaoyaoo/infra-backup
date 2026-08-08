@@ -83,7 +83,7 @@ OpenWrt 不需要 clone 整个仓库，只需要在路由器上放一个很小�
 - `$HOME/apps/services` 当前真实服务栈的关键文件：
   - `docker-compose.yml`
   - `.env`
-  - `ha/config` 中的 YAML 配置、`secrets.yaml` 和 `backups`
+  - `ha/config` 中的 YAML 配置和 `secrets.yaml`
   - `mosquitto/config` 和 `mosquitto/data`
   - `zigbee2mqtt/data` 中的配置、协调器备份、设备数据库、运行状态和外部转换器
 - `network` 服务栈的 compose、mihomo 主配置、代理和规则
@@ -151,7 +151,7 @@ OpenWrt 备份包括：
 ## 注意
 
 本地 tar.gz 不是加密格式，只靠文件权限保护；不要把 `local-backups/` 直接同步到不可信位置。
-本地 Pi、OpenWrt、Cloud 备份默认各只保留最新 1 份；HA 自带备份目录也默认只保留最新 1 个文件。R2 每次只上传最新的本地备份包，restic 默认只保留最新 1 个 daily 快照；桶空了会自动重新初始化。
+本地 Pi、OpenWrt、Cloud 备份默认各只保留最新 1 份；HA 自带备份目录也默认只保留最新 1 个文件。R2 每次上传最新的本地备份包，并额外上传 HA 自带备份目录里的最新文件；restic 默认只保留最新 1 个 daily 快照。桶空了会自动重新初始化。
 发布到 GitHub 前确认只提交 example 配置，不提交 `config/backup.conf`、`scripts/openwrt/config.env`、`logs/`、`local-backups/`。
 
 自动化：

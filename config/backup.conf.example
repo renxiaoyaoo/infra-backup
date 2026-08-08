@@ -74,7 +74,10 @@ $CADDY_CONF
 "
 
 LATEST_FILE_DIRS="
-$HOME_STACK_DIR/ha/config/backups|*.tar
+"
+
+RESTIC_LATEST_FILE_DIRS="
+$HOME_STACK_DIR/ha/config/backups|*
 "
 
 CLEAN_LATEST_FILE_DIRS="

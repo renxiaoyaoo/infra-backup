@@ -83,9 +83,7 @@ chmod 600 config/backup.conf
 - `$HOME/apps/services/ha/config/automations.yaml`
 - `$HOME/apps/services/ha/config/scripts.yaml`
 - `$HOME/apps/services/ha/config/scenes.yaml`
-- `$HOME/apps/services/ha/config/backups` 中最新一份 `.tar`
-
-Home Assistant 的 YAML、密钥、自动化、脚本、场景都属于恢复核心。HA 自带备份 `.tar` 有恢复价值，但只保留最新一份进基础设施备份；清理脚本也默认只保留 HA 备份目录最新 1 个文件，避免历史 HA 备份把整个 Pi 备份包撑大。
+Home Assistant 的 YAML、密钥、自动化、脚本、场景都属于恢复核心。HA 自带备份 `.tar` 有恢复价值，但体积大，不再塞进 Pi 本地 tar 包；restic 上传时会把 HA 备份目录里的最新文件作为单独 source 上传。清理脚本默认只保留 HA 备份目录最新 1 个文件，避免历史 HA 备份把磁盘撑大。
 
 ### Mosquitto
 
