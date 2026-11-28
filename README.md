@@ -52,7 +52,6 @@ infra-backup/
 
 ```bash
 cp config/backup.conf.example config/backup.conf
-cp scripts/openwrt/config.env.example scripts/openwrt/config.env
 ```
 
 OpenWrt 侧说明：
@@ -68,11 +67,11 @@ OpenWrt 不需要 clone 整个仓库，只需要在路由器上放一个很小�
 ```text
 /root/infra-backup/
 ├── backup-openwrt.sh   # 在路由器上执行备份
-├── config.env          # 路由器侧私有配置：Pi 地址、目标目录、SSH key
 └── logs/               # 路由器侧运行日志
 ```
 
-日常备份时，Pi 会通过 SSH 执行 `/root/infra-backup/backup-openwrt.sh`，OpenWrt 生成 tar.gz 后再传回 Pi 的 `local-backups/openwrt/`。
+日常备份时，Pi 会通过 SSH 执行 `/root/infra-backup/backup-openwrt.sh`，再从 OpenWrt
+拉回 tar.gz 到 `local-backups/openwrt/`。OpenWrt 不保存回传 Pi 的私钥。
 
 ## 备份内容
 
@@ -152,7 +151,7 @@ OpenWrt 备份包括：
 
 本地 tar.gz 不是加密格式，只靠文件权限保护；不要把 `local-backups/` 直接同步到不可信位置。
 本地 Pi、OpenWrt、Cloud 备份默认各只保留最新 1 份；HA 自带备份目录也默认只保留最新 1 个文件。R2 每次上传最新的本地备份包，并额外上传 HA 自带备份目录里的最新文件；restic 默认只保留最新 1 个 daily 快照。桶空了会自动重新初始化。
-发布到 GitHub 前确认只提交 example 配置，不提交 `config/backup.conf`、`scripts/openwrt/config.env`、`logs/`、`local-backups/`。
+发布到 GitHub 前确认只提交 example 配置，不提交 `config/backup.conf`、`logs/`、`local-backups/`。
 
 自动化：
 

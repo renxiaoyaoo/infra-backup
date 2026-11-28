@@ -10,6 +10,12 @@ RESTORE_DIR="$BASE/restore"
 
 OPENWRT_HOST="root@openwrt.lan"
 OPENWRT_REMOTE_DIR="/root/infra-backup"
+
+# Optional offline recovery copy. Failure never invalidates the Pi/Restic backup.
+# Keep real host names and machine-specific paths in private config/backup.conf.
+OFFLINE_MIRROR_HOST=""
+OFFLINE_MIRROR_DIR=""
+OFFLINE_RECOVERY_GUIDE=""
 OPENWRT_LOCAL_DIR="$LOCAL_BACKUP_DIR/openwrt"
 CLOUD_BACKUP_DIR="$LOCAL_BACKUP_DIR/cloud"
 

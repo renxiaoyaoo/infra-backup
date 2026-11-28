@@ -39,14 +39,12 @@ chmod 600 config/backup.conf
 - `config/backup.conf.example`：备份范围模板，不含真实密钥。
 - `scripts/*.sh`：Pi 侧备份、清理、restic 上传、恢复验证脚本。
 - `scripts/openwrt/*.sh`：同步到 OpenWrt 的备份脚本模板。
-- `scripts/openwrt/config.env.example`：OpenWrt 侧配置模板，不含真实密钥。
 - `logs/.gitkeep`、`local-backups/*/.gitkeep`：保留空目录结构。
 
 这些文件不应该提交到 Git：
 
 - `config/backup.conf`：Pi 侧真实配置，可能含真实路径、主机名、参数。
 - `config/backup.conf.bak.*`：本地配置快照。
-- `scripts/openwrt/config.env`：OpenWrt 侧真实配置。
 - `logs/*`：运行日志。
 - `local-backups/pi/*`：Pi 本地备份包。
 - `local-backups/openwrt/*`：OpenWrt 本地备份包。
