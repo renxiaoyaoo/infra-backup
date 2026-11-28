@@ -42,7 +42,7 @@ chmod 700 "$LOCAL_BACKUP_DIR" "$OPENWRT_LOCAL_DIR" "$LOG_DIR" 2>/dev/null || tru
       if [[ -n "${OFFLINE_RECOVERY_GUIDE:-}" && -f "$OFFLINE_RECOVERY_GUIDE" ]]; then
         scp "$OFFLINE_RECOVERY_GUIDE" "$OFFLINE_MIRROR_HOST:$OFFLINE_MIRROR_DIR/RECOVERY.md"
       fi
-      ssh "$OFFLINE_MIRROR_HOST" "cd '$OFFLINE_MIRROR_DIR' && inner=\$(tar -tzf openwrt-latest.tar.gz | sed -n '/^\.\/sysupgrade-.*\.tar\.gz$/p' | head -1) && test -n \"\$inner\" && tar -xzf openwrt-latest.tar.gz \"\$inner\" && mv \"\$inner\" openwrt-sysupgrade-latest.tar.gz && chmod 600 openwrt-latest.tar.gz openwrt-sysupgrade-latest.tar.gz RECOVERY.md 2>/dev/null || true; shasum -a 256 openwrt-latest.tar.gz openwrt-sysupgrade-latest.tar.gz > SHA256SUMS"
+      ssh "$OFFLINE_MIRROR_HOST" "cd '$OFFLINE_MIRROR_DIR' && inner=\$(tar -tzf openwrt-latest.tar.gz | sed -n '/^\.\/sysupgrade-.*\.tar\.gz$/p' | head -1) && test -n \"\$inner\" && tar -xzf openwrt-latest.tar.gz \"\$inner\" && mv \"\$inner\" openwrt-sysupgrade-latest.tar.gz && chmod 600 openwrt-latest.tar.gz openwrt-sysupgrade-latest.tar.gz RECOVERY.md 2>/dev/null || true; set -- openwrt-latest.tar.gz openwrt-sysupgrade-latest.tar.gz; test ! -f openwrt-known-good.tar.gz || set -- \"\$@\" openwrt-known-good.tar.gz; test ! -f openwrt-sysupgrade-known-good.tar.gz || set -- \"\$@\" openwrt-sysupgrade-known-good.tar.gz; shasum -a 256 \"\$@\" > SHA256SUMS; chmod 600 SHA256SUMS KNOWN-GOOD.txt 2>/dev/null || true"
       echo "offline recovery copy refreshed"
     else
       echo "offline recovery copy unavailable; primary backup remains valid"
