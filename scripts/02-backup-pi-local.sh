@@ -93,9 +93,39 @@ CONTAINER_PATHS
 
   if [ -s "$SKIP_PATH_LIST" ]; then
     FILTERED_PATH_LIST="$STAGE/meta/path-list.filtered.txt"
-    grep -Fvx -f "$SKIP_PATH_LIST" "$PATH_LIST" > "$FILTERED_PATH_LIST" || true
+    : > "$FILTERED_PATH_LIST"
+    while IFS= read -r path; do
+      [ -z "$path" ] && continue
+      covered=0
+      while IFS= read -r staged_root; do
+        [ -z "$staged_root" ] && continue
+        case "$path" in
+          "$staged_root"|"$staged_root"/*) covered=1; break ;;
+        esac
+      done < "$SKIP_PATH_LIST"
+      [ "$covered" -eq 1 ] || echo "$path" >> "$FILTERED_PATH_LIST"
+    done < "$PATH_LIST"
     PATH_LIST="$FILTERED_PATH_LIST"
   fi
+
+  # HA writes protected storage files as its container user. Stage any selected
+  # files that the host backup user cannot read instead of weakening permissions.
+  READABLE_PATH_LIST="$STAGE/meta/path-list.readable.txt"
+  : > "$READABLE_PATH_LIST"
+  while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    if [ ! -r "$path" ] && [[ "$path" == "$HOME_STACK_DIR/ha/config/"* ]]; then
+      relative_path="${path#"$HOME_STACK_DIR/ha/config/"}"
+      staged_path="$STAGE/rootfs/${path#/}"
+      mkdir -p "$(dirname "$staged_path")"
+      if docker cp "ha:/config/$relative_path" "$staged_path"; then
+        echo "${path#/}" >> "$STAGED_PATH_LIST"
+        continue
+      fi
+    fi
+    echo "$path" >> "$READABLE_PATH_LIST"
+  done < "$PATH_LIST"
+  PATH_LIST="$READABLE_PATH_LIST"
 
   if [ ! -s "$PATH_LIST" ]; then
     echo "ERROR: no configured backup paths exist"

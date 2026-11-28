@@ -80,13 +80,17 @@ RESTIC_LOG_LATEST
     exit 1
   fi
 
-  "${RESTIC_CMD[@]}" forget \
-    --tag "$RESTIC_TAG" \
-    --group-by tags \
-    --keep-daily "$KEEP_DAILY" \
-    --keep-weekly "$KEEP_WEEKLY" \
-    --keep-monthly "$KEEP_MONTHLY" \
-    --prune
+  if [ "${RESTIC_SKIP_PRUNE:-0}" != "1" ]; then
+    "${RESTIC_CMD[@]}" forget \
+      --tag "$RESTIC_TAG" \
+      --group-by tags \
+      --keep-daily "$KEEP_DAILY" \
+      --keep-weekly "$KEEP_WEEKLY" \
+      --keep-monthly "$KEEP_MONTHLY" \
+      --prune
+  else
+    echo "restic retention prune skipped by RESTIC_SKIP_PRUNE=1"
+  fi
 
   echo "--- restic raw stats ---"
   "${RESTIC_CMD[@]}" stats --mode raw-data
