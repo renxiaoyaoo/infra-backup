@@ -117,6 +117,7 @@ OpenWrt 备份包括：
 - `scripts/02-backup-pi-local.sh`：把树莓派关键配置打成本地 tar.gz。
 - `scripts/06-backup-all.sh`：把日常备份串起来，按顺序跑一遍。
 - `scripts/07-install-cron.sh`：安装日常自动化 cron。
+- `scripts/09-promote-openwrt-known-good.sh`：确认网络正常后，手工冻结离线恢复目录中的已知正常 OpenWrt 包；日常任务不会覆盖它。
 - `scripts/08-backup-cloud-hosts.sh`：归档 `0`、`1` 的服务配置。
 - `scripts/openwrt/upload-openwrt.sh`：把本地 `scripts/openwrt/` 下的 OpenWrt 原件同步到路由器。
 - `scripts/03-restic-backup-r2.sh`：把最新本地 Pi / OpenWrt 备份上传到 R2 restic 仓库。
