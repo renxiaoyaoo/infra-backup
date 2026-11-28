@@ -3,12 +3,11 @@ set -eu
 umask 077
 
 BASE="/root/infra-backup"
-. "$BASE/config.env"
 
 DATE="$(date +%F-%H%M%S)"
 HOST="$(hostname 2>/dev/null || echo openwrt)"
 WORK="/tmp/openwrt-infra-backup-$DATE"
-OUT="/tmp/openwrt-infra-backup-$HOST-$DATE.tar.gz"
+OUT="/tmp/openwrt-infra-backup-latest.tar.gz"
 LOG="$BASE/logs/backup-openwrt.log"
 mkdir -p "$BASE/logs"
 
@@ -18,7 +17,7 @@ log() {
 }
 
 cleanup() {
-  rm -rf "$WORK" "$OUT"
+  rm -rf "$WORK"
 }
 trap cleanup EXIT
 
@@ -39,10 +38,6 @@ for f in /root/*.sh /root/*mihomo* /root/*backup*; do
   [ -f "$f" ] && cp -a "$f" "$WORK/root/" || true
 done
 
-# 只单独保留本机安装配置，不打包整个 /root/infra-backup
-mkdir -p "$WORK/root/infra-backup"
-[ -f "$BASE/config.env" ] && cp -a "$BASE/config.env" "$WORK/root/infra-backup/config.env"
-
 # 运行态网络快照
 uci export > "$WORK/runtime/uci-export.txt" 2>&1 || true
 iptables-save > "$WORK/runtime/iptables-save.txt" 2>&1 || true
@@ -62,9 +57,6 @@ ls -la /etc/rc.d > "$WORK/meta/rcd-ls.txt" 2>&1 || true
 
 tar -czf "$OUT" -C "$WORK" .
 chmod 600 "$OUT"
-
-ssh -i "$SSH_KEY" "$PI_SSH" "mkdir -p '$PI_BACKUP_DIR'"
-scp -i "$SSH_KEY" "$OUT" "$PI_SSH:$PI_BACKUP_DIR/"
-
-log "uploaded: $PI_SSH:$PI_BACKUP_DIR/$(basename "$OUT")"
+log "created: $OUT"
 log "openwrt backup ok"
+echo "BACKUP_FILE=$OUT"
