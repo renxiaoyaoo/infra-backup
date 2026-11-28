@@ -8,6 +8,7 @@ logs/*
 local-backups/pi/*
 local-backups/openwrt/*
 local-backups/cloud/*
+local-backups/wrt-room/*
 
 # keep empty dirs
 !logs/.gitkeep
