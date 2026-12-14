@@ -10,7 +10,7 @@
 
 ## 部署位置
 
-这个仓库部署在一台常开的 Linux 备份主机上，例如树莓派、家用服务器或 NAS。当前树莓派实际部署路径是 `$HOME/apps/ops/infra-backup`。备份主机负责：
+这个仓库部署在一台常开的 Linux 备份主机上，例如树莓派、家用服务器或 NAS。当前树莓派实际部署路径是 `$HOME/apps/tools/infra-backup`。备份主机负责：
 
 - 保存本项目代码、配置、日志和本地备份包
 - 通过 SSH 触发 OpenWrt 备份
@@ -79,7 +79,7 @@ OpenWrt 不需要 clone 整个仓库，只需要在路由器上放一个很小�
 
 树莓派本机备份范围在 `config/backup.conf` 的 `BACKUP_PATHS` 里配置，主要包括：
 
-- `$HOME/apps/services` 当前真实服务栈的关键文件：
+- `$HOME/apps/network` 当前真实服务栈的关键文件：
   - `docker-compose.yml`
   - `.env`
   - `ha/config` 中的 YAML 配置和 `secrets.yaml`

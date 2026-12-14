@@ -18,6 +18,7 @@ TS="$(date +%F-%H%M%S)"
 LOG="$LOG_DIR/restic-backup-$TS.log"
 LATEST_PI="$(find "$LOCAL_BACKUP_DIR/pi" -maxdepth 1 -type f -name 'pi-infra-backup-*.tar.gz' 2>/dev/null | sort | tail -1 || true)"
 LATEST_OPENWRT="$(find "$LOCAL_BACKUP_DIR/openwrt" -maxdepth 1 -type f -name 'openwrt-infra-backup-*.tar.gz' 2>/dev/null | sort | tail -1 || true)"
+LATEST_WRT_ROOM="$(find "$WRT_ROOM_LOCAL_DIR" -maxdepth 1 -type f -name 'wrt-room-infra-backup-*.tar.gz' 2>/dev/null | sort | tail -1 || true)"
 RESTIC_SOURCES=()
 RESTIC_CMD=(env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u NO_PROXY -u no_proxy restic)
 RESTIC_ERR="$(mktemp)"
@@ -25,6 +26,7 @@ trap 'rm -f "$RESTIC_ERR"' EXIT
 
 [ -n "$LATEST_PI" ] && RESTIC_SOURCES+=("$LATEST_PI")
 [ -n "$LATEST_OPENWRT" ] && RESTIC_SOURCES+=("$LATEST_OPENWRT")
+[ -n "$LATEST_WRT_ROOM" ] && RESTIC_SOURCES+=("$LATEST_WRT_ROOM")
 for host in ${CLOUD_HOSTS:-}; do
   latest_cloud="$(find "${CLOUD_BACKUP_DIR:-$LOCAL_BACKUP_DIR/cloud}" -maxdepth 1 -type f -name "${host}-infra-backup-*.tar.gz" 2>/dev/null | sort | tail -1 || true)"
   [ -n "$latest_cloud" ] && RESTIC_SOURCES+=("$latest_cloud")
@@ -32,7 +34,7 @@ done
 while IFS='|' read -r dir pattern; do
   [ -z "${dir:-}" ] && continue
   [ -z "${pattern:-}" ] && continue
-  latest_file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR == 1 { $1=""; sub(/^ /, ""); print }')"
+  latest_file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR == 1 { $1=""; sub(/^ /, ""); print }' || true)"
   [ -n "$latest_file" ] && RESTIC_SOURCES+=("$latest_file")
 done <<RESTIC_LATEST
 ${RESTIC_LATEST_FILE_DIRS:-}
@@ -46,6 +48,8 @@ mkdir -p "$LOG_DIR"
   [ -n "$LATEST_PI" ] && echo "$LATEST_PI" || echo "none"
   echo "--- latest openwrt backup ---"
   [ -n "$LATEST_OPENWRT" ] && echo "$LATEST_OPENWRT" || echo "none"
+  echo "--- latest wrt-room backup ---"
+  [ -n "$LATEST_WRT_ROOM" ] && echo "$LATEST_WRT_ROOM" || echo "none"
   echo "--- latest cloud backups ---"
   for host in ${CLOUD_HOSTS:-}; do
     latest_cloud="$(find "${CLOUD_BACKUP_DIR:-$LOCAL_BACKUP_DIR/cloud}" -maxdepth 1 -type f -name "${host}-infra-backup-*.tar.gz" 2>/dev/null | sort | tail -1 || true)"
@@ -55,7 +59,7 @@ mkdir -p "$LOG_DIR"
   while IFS='|' read -r dir pattern; do
     [ -z "${dir:-}" ] && continue
     [ -z "${pattern:-}" ] && continue
-    latest_file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR == 1 { $1=""; sub(/^ /, ""); print }')"
+    latest_file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR == 1 { $1=""; sub(/^ /, ""); print }' || true)"
     [ -n "$latest_file" ] && echo "$latest_file" || echo "$dir/$pattern: none"
   done <<RESTIC_LOG_LATEST
 ${RESTIC_LATEST_FILE_DIRS:-}
